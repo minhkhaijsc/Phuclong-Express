@@ -117,7 +117,9 @@ export default function UserDetailPage() {
    * khi đã tạo tài khoản"). Máy chủ đổi mọi bảng nhớ mã này trong một giao
    * dịch; chỉ cho tài khoản KHÁCH, cùng quyền với chuyển/xoá tài khoản.
    */
-  const doiMaDuoc = co('taiKhoan.sua') || co('quanLyRole');
+  // Phải khớp đúng quyền máy chủ đòi (users.controller doi-ma), kẻo hiện ô cho
+  // người bấm vào là 403. Admin + Trưởng phòng CSKH.
+  const doiMaDuoc = co('taiKhoan.sua') && co('doiMaKhach');
   const [maMoi, setMaMoi] = useState('');
   const [lyDoDoiMa, setLyDoDoiMa] = useState('');
   const [hoiDoiMa, setHoiDoiMa] = useState(false);

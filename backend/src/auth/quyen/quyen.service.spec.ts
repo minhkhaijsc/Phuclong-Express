@@ -63,6 +63,19 @@ describe('QuyenService', () => {
       expect(c.quyen).not.toContain('taoNhanVien');
     });
 
+    // 25/11/2026: đổi mã khách chỉ TP CSKH (và Admin), CSKH thường không.
+    it('CSKH thường KHÔNG đổi được mã khách', () => expect(c.quyen).not.toContain('doiMaKhach'));
+    it('TP CSKH đổi được mã khách (và vẫn có taiKhoan.sua route đòi kèm)', () => {
+      const tp = q(BO_PHAN.CSKH, CAP.TruongPhong).quyen;
+      expect(tp).toContain('doiMaKhach');
+      expect(tp).toContain('taiKhoan.sua');
+    });
+    it('TP bộ phận khác KHÔNG đổi được mã khách', () => {
+      for (const b of [BO_PHAN.KeToan, BO_PHAN.Kho, BO_PHAN.MKT]) {
+        expect(q(b, CAP.TruongPhong).quyen).not.toContain('doiMaKhach');
+      }
+    });
+
     it('xem được danh sách tài khoản khách hàng', () =>
       expect(c.quyen).toContain('xemDanhSachKhach'));
 
@@ -245,7 +258,7 @@ describe('QuyenService', () => {
     it('có đủ mọi quyền lẻ', () => {
       const a = q(BO_PHAN.Admin);
       for (const x of [
-        'giaNcc', 'duyetCongNo', 'taoKhach', 'taoNhanVien',
+        'giaNcc', 'duyetCongNo', 'taoKhach', 'taoNhanVien', 'doiMaKhach',
         'xemDanhSachKhach', 'quanLyRole',
       ]) {
         expect(a.quyen).toContain(x);

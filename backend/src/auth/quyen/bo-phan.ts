@@ -145,6 +145,16 @@ export const QUYEN_LE = {
   taoKhach: 'taoKhach',
   /** Tạo tài khoản nhân viên. */
   taoNhanVien: 'taoNhanVien',
+  /**
+   * Đổi mã đăng nhập của KHÁCH (POST /users/:id/doi-ma) — kéo theo đơn, công
+   * nợ, kiện hàng, hợp đồng sang mã mới.
+   *
+   * 25/11/2026, anh Quang: "cho cskh đổi luôn mà TP mới dc". Nên: Admin +
+   * Trưởng phòng CSKH, nhân viên CSKH thường KHÔNG. Trước đó route đòi cả
+   * `taiKhoan.sua` lẫn `quanLyRole` (= chỉ Admin) trong khi web hiện ô đổi mã
+   * cho ai có một trong hai — CSKHTHUPHUONG bấm là 403.
+   */
+  doiMaKhach: 'doiMaKhach',
   /** Xem danh sách tài khoản khách hàng. */
   xemDanhSachKhach: 'xemDanhSachKhach',
   /**
@@ -273,6 +283,7 @@ export const BANG_QUYEN: Record<BoPhan, MoTaBoPhan> = {
       QUYEN_LE.duyetCongNo,
       QUYEN_LE.taoKhach,
       QUYEN_LE.taoNhanVien,
+      QUYEN_LE.doiMaKhach,
       QUYEN_LE.xemDanhSachKhach,
       QUYEN_LE.xemLienHeKhach,
       QUYEN_LE.xemLienHeMoiKhach,

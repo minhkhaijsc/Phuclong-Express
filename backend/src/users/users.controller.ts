@@ -265,9 +265,9 @@ export class UsersController {
 
   /**
    * POST /users/:id/doi-ma — đổi mã đăng nhập của KHÁCH, kéo theo mọi bảng
-   * nhớ mã đó, trong một giao dịch. Cùng quyền với chuyển/xoá tài khoản.
+   * nhớ mã đó, trong một giao dịch. Admin + Trưởng phòng CSKH (`doiMaKhach`).
    */
-  @Quyen('taiKhoan.sua', 'quanLyRole')
+  @Quyen('taiKhoan.sua', 'doiMaKhach')
   @Post(':id/doi-ma')
   async doiMa(@Param('id') id: string, @Body() body: { maMoi?: string; lyDo?: string }, @Request() req: any) {
     return this.duLieuTaiKhoanService.doiMa(id, body ?? {}, req.user?.username || 'system');

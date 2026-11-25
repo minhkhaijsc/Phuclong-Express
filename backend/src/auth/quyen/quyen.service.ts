@@ -129,6 +129,8 @@ export class QuyenService {
       boPhan.some((b) => BO_PHAN_TP_TAO_NHAN_VIEN.includes(b))
     ) {
       quyen.add(QUYEN_LE.taoNhanVien);
+      // Cùng tập người: TP CSKH đổi được mã khách (25/11/2026).
+      quyen.add(QUYEN_LE.doiMaKhach);
     }
 
     // Xem được danh mục là xem được tỷ giá — tỷ giá nằm trong danh mục.
