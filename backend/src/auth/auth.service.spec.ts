@@ -13,6 +13,10 @@ import { QuyenService } from './quyen/quyen.service';
  * câu từ chối xoá tài khoản (`users.controller`) khuyên "đóng mã thay vì xoá",
  * nên nếu đóng mã không đóng gì thì lời khuyên đó là sai.
  */
+// Khoá giả cho test — khoa-jwt.ts từ chối chạy khi thiếu khoá (25/11/2026).
+process.env.JWT_SECRET = 'k'.repeat(64);
+process.env.JWT_REFRESH_SECRET = 'r'.repeat(64);
+
 describe('AuthService — chặn đăng nhập khi đã đóng mã', () => {
   let service: AuthService;
   const mockLogs = { create: jest.fn().mockResolvedValue(undefined) };

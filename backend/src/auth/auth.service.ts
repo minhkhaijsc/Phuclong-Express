@@ -17,6 +17,7 @@ import { AuthResponseDto } from './dto/auth-response.dto';
 import { SystemLogsService } from '../system-logs/system-logs.service';
 import { QuyenService } from './quyen/quyen.service';
 import { ghiLichSuCskhSau } from '../users/lich-su-cskh';
+import { khoaGiaHan } from './khoa-jwt';
 
 /**
  * Auth Service
@@ -238,7 +239,7 @@ export class AuthService {
   async refreshToken(refreshToken: string): Promise<{ accessToken: string }> {
     try {
       const payload = this.jwtService.verify(refreshToken, {
-        secret: process.env.JWT_REFRESH_SECRET || 'your-refresh-secret-key',
+        secret: khoaGiaHan(),
       });
 
       const user = await this.userModel.findByPk(payload.sub);
@@ -267,7 +268,7 @@ export class AuthService {
     const accessToken = this.jwtService.sign(payload, { expiresIn: '7d' });
     const refreshToken = this.jwtService.sign(payload, {
       expiresIn: '7d',
-      secret: process.env.JWT_REFRESH_SECRET || 'your-refresh-secret-key',
+      secret: khoaGiaHan(),
     });
 
     return {

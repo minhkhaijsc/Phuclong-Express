@@ -6,6 +6,7 @@ import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { DatabaseModule } from '../database/database.module';
 import { SystemLogsModule } from '../system-logs/system-logs.module';
+import { khoaTruyCap } from './khoa-jwt';
 
 /**
  * Auth Module
@@ -15,10 +16,11 @@ import { SystemLogsModule } from '../system-logs/system-logs.module';
     DatabaseModule,
     SystemLogsModule,
     PassportModule.register({ defaultStrategy: 'jwt' }),
-    JwtModule.register({
+    // registerAsync: đọc khoá lúc dựng module (sau khi ConfigModule đã nạp .env),
+    // không phải lúc import tệp — nếu không, chạy local sẽ báo thiếu khoá.
+    JwtModule.registerAsync({
       global: true,
-      secret: process.env.JWT_SECRET || 'your_jwt_secret_key_here',
-      signOptions: { expiresIn: '15m' },
+      useFactory: () => ({ secret: khoaTruyCap(), signOptions: { expiresIn: '15m' } }),
     }),
   ],
   controllers: [AuthController],
