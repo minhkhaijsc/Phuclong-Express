@@ -1,15 +1,24 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import flatpickr from 'flatpickr';
 import 'flatpickr/dist/flatpickr.min.css';
 import { getBankAccounts, createDebt, getChuyenKhoanPendingList, DebtManagementItem } from '@/lib/api';
 import { useAuth } from '@/hooks/use-auth-context';
+import { coQR } from '@/app/components/qr-chuyen-khoan';
+
+// Vẽ QR chỉ ở trình duyệt.
+const QrChuyenKhoan = dynamic(() => import('@/app/components/qr-chuyen-khoan'), { ssr: false });
 
 interface BankAccount {
   ID: number;
   TenTaiKhoanNganHang: string;
   GhiChu?: string;
+  MaNganHang?: string | null;
+  SoTaiKhoan?: string | null;
+  ChuTaiKhoan?: string | null;
+  ChiNhanh?: string | null;
 }
 
 /**
@@ -132,6 +141,11 @@ export default function ChuyenKhoanPage() {
     }
   };
 
+  const taiKhoanChon = bankAccounts.find((b) => b.TenTaiKhoanNganHang === selectedBank);
+  const taiKhoanQR = bankAccounts.filter(coQR);
+  // Nội dung chuyển khoản gợi ý: có mã khách để kế toán đối chiếu.
+  const noiDungQR = noiDung.trim() || (user?.username ? `PLE ${user.username}` : '');
+
   const formatNumber = (num: number) => {
     if (!num && num !== 0) return '0';
     return new Intl.NumberFormat('vi-VN').format(num);
@@ -143,6 +157,25 @@ export default function ChuyenKhoanPage() {
 
       {error && <div className="text-red-500 mb-4 bg-red-50 px-4 py-3 rounded-lg">{error}</div>}
       {success && <div className="text-emerald-500 mb-4 bg-emerald-50 px-4 py-3 rounded-lg">{success}</div>}
+
+      {/* QR chuyển khoản: chọn tài khoản có QR thì hiện đúng tài khoản đó, chưa chọn thì hiện cả danh sách */}
+      {taiKhoanQR.length > 0 && (
+        <div className="mb-6">
+          <h3 className="mb-3 text-lg font-bold text-[#14264b]">Quét mã để chuyển khoản</h3>
+          {taiKhoanChon && coQR(taiKhoanChon) ? (
+            <QrChuyenKhoan taiKhoan={taiKhoanChon} soTien={soTienChuyenKhoan} noiDung={noiDungQR} />
+          ) : (
+            <div className="grid gap-3">
+              {taiKhoanQR.map((tk) => (
+                <QrChuyenKhoan key={tk.ID} taiKhoan={tk} soTien={soTienChuyenKhoan} noiDung={noiDungQR} />
+              ))}
+            </div>
+          )}
+          <p className="mt-2 text-xs text-slate-500">
+            Chuyển xong, điền form bên dưới để báo chuyển khoản. Nhập số tiền trước thì mã QR tự điền sẵn số tiền.
+          </p>
+        </div>
+      )}
 
       {/* Form */}
       <div className="bg-white rounded-xl border border-[#14264b]/20 shadow-sm p-4 md:p-6 mb-6">

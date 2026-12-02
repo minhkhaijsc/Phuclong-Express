@@ -5,16 +5,38 @@ export interface BankAccount {
   ID: number;
   TenTaiKhoanNganHang: string;
   GhiChu: string;
+  MaNganHang: string | null;
+  SoTaiKhoan: string | null;
+  ChuTaiKhoan: string | null;
+  ChiNhanh: string | null;
 }
 
-export interface CreateBankAccountDto {
+/** Thông tin để tạo mã VietQR — đều tuỳ chọn; đủ ngân hàng + số TK thì màn Chuyển khoản hiện QR. */
+interface ThongTinQR {
+  maNganHang?: string | null;
+  soTaiKhoan?: string | null;
+  chuTaiKhoan?: string | null;
+  chiNhanh?: string | null;
+}
+
+export interface CreateBankAccountDto extends ThongTinQR {
   tenTaiKhoanNganHang: string;
   ghiChu?: string;
 }
 
-export interface UpdateBankAccountDto {
-  tenTaiKhoanNganHang: string;
-  ghiChu?: string;
+export type UpdateBankAccountDto = CreateBankAccountDto;
+
+/** Chuẩn hoá + kiểm thông tin QR. Trả câu lỗi nếu sai. */
+function chuanQR(d: ThongTinQR): { loi?: string; v: Record<string, string | null> } {
+  const maNganHang = (d.maNganHang ?? '').toString().trim() || null;
+  const soTaiKhoan = (d.soTaiKhoan ?? '').toString().replace(/\s/g, '') || null;
+  const chuTaiKhoan = (d.chuTaiKhoan ?? '').toString().trim().toUpperCase().slice(0, 150) || null;
+  const chiNhanh = (d.chiNhanh ?? '').toString().trim().slice(0, 200) || null;
+  const v = { maNganHang, soTaiKhoan, chuTaiKhoan, chiNhanh };
+  if (maNganHang && !/^[0-9]{6}$/.test(maNganHang)) return { loi: 'Mã ngân hàng không hợp lệ', v };
+  if (soTaiKhoan && !/^[0-9]{6,19}$/.test(soTaiKhoan)) return { loi: 'Số tài khoản chỉ gồm 6–19 chữ số', v };
+  if (soTaiKhoan && !maNganHang) return { loi: 'Chọn ngân hàng cho số tài khoản', v };
+  return { v };
 }
 
 /**
@@ -32,7 +54,7 @@ export class BankAccountsService {
   async findAll(): Promise<BankAccount[]> {
     try {
       const [data]: any[] = await this.sequelize.query(`
-        SELECT ID, TenTaiKhoanNganHang, GhiChu
+        SELECT ID, TenTaiKhoanNganHang, GhiChu, MaNganHang, SoTaiKhoan, ChuTaiKhoan, ChiNhanh
         FROM dbo.TaiKhoanNganHang
         WHERE DaXoa = 0
         ORDER BY TenTaiKhoanNganHang
@@ -48,12 +70,14 @@ export class BankAccountsService {
    * Create new bank account (ThemTaiKhoanNganHang)
    */
   async create(createDto: CreateBankAccountDto, nguoiTao: string): Promise<{ success: boolean; id?: number; error?: string }> {
+    const qr = chuanQR(createDto);
+    if (qr.loi) return { success: false, error: qr.loi };
     try {
       const [result]: any[] = await this.sequelize.query(
-        `INSERT INTO dbo.TaiKhoanNganHang (TenTaiKhoanNganHang, GhiChu)
-         VALUES (:ten, :ghiChu);
+        `INSERT INTO dbo.TaiKhoanNganHang (TenTaiKhoanNganHang, GhiChu, MaNganHang, SoTaiKhoan, ChuTaiKhoan, ChiNhanh)
+         VALUES (:ten, :ghiChu, :maNganHang, :soTaiKhoan, :chuTaiKhoan, :chiNhanh);
          SELECT SCOPE_IDENTITY() as ID;`,
-        { replacements: { ten: createDto.tenTaiKhoanNganHang, ghiChu: createDto.ghiChu || '' } },
+        { replacements: { ten: createDto.tenTaiKhoanNganHang, ghiChu: createDto.ghiChu || '', ...qr.v } },
       );
       const id = result[0]?.ID;
 
@@ -62,7 +86,7 @@ export class BankAccountsService {
         'DanhMucTaiKhoanNganHang:ThemTaiKhoanNganHang',
         'Chinh sua',
         '',
-        `TaiKhoanNganHangName: ${createDto.tenTaiKhoanNganHang}; GhiChu: ${createDto.ghiChu || ''}`,
+        `TaiKhoanNganHangName: ${createDto.tenTaiKhoanNganHang}; GhiChu: ${createDto.ghiChu || ''}; NganHang: ${qr.v.maNganHang ?? ''}; SoTK: ${qr.v.soTaiKhoan ?? ''}`,
       );
 
       return { success: true, id };
@@ -76,12 +100,15 @@ export class BankAccountsService {
    * Update bank account (CapNhatTaiKhoanNganHang)
    */
   async update(id: number, updateDto: UpdateBankAccountDto, nguoiCapNhat: string): Promise<{ success: boolean; error?: string }> {
+    const qr = chuanQR(updateDto);
+    if (qr.loi) return { success: false, error: qr.loi };
     try {
       await this.sequelize.query(
         `UPDATE dbo.TaiKhoanNganHang
-         SET TenTaiKhoanNganHang = :ten, GhiChu = :ghiChu
+         SET TenTaiKhoanNganHang = :ten, GhiChu = :ghiChu,
+             MaNganHang = :maNganHang, SoTaiKhoan = :soTaiKhoan, ChuTaiKhoan = :chuTaiKhoan, ChiNhanh = :chiNhanh
          WHERE ID = :id`,
-        { replacements: { ten: updateDto.tenTaiKhoanNganHang, ghiChu: updateDto.ghiChu || '', id } },
+        { replacements: { ten: updateDto.tenTaiKhoanNganHang, ghiChu: updateDto.ghiChu || '', ...qr.v, id } },
       );
 
       await this.logAction(
@@ -89,7 +116,7 @@ export class BankAccountsService {
         'DanhMucTaiKhoanNganHang:CapNhatTaiKhoanNganHang',
         'Chinh sua',
         String(id),
-        `TaiKhoanNganHangName: ${updateDto.tenTaiKhoanNganHang}; GhiChu: ${updateDto.ghiChu || ''}`,
+        `TaiKhoanNganHangName: ${updateDto.tenTaiKhoanNganHang}; GhiChu: ${updateDto.ghiChu || ''}; NganHang: ${qr.v.maNganHang ?? ''}; SoTK: ${qr.v.soTaiKhoan ?? ''}`,
       );
 
       return { success: true };
