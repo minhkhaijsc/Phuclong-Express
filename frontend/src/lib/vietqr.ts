@@ -26,6 +26,11 @@ export const NGAN_HANG: { bin: string; ten: string }[] = [
   { bin: '970440', ten: 'SeABank' },
   { bin: '970431', ten: 'Eximbank' },
   { bin: '970449', ten: 'LPBank' },
+  { bin: '970408', ten: 'GPBank' },
+  { bin: '970412', ten: 'PVcomBank' },
+  { bin: '970425', ten: 'ABBANK' },
+  { bin: '970428', ten: 'Nam A Bank' },
+  { bin: '970409', ten: 'Bac A Bank' },
 ];
 
 export const tenNganHang = (bin?: string | null) => NGAN_HANG.find((n) => n.bin === bin)?.ten ?? '';

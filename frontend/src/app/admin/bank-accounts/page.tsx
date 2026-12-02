@@ -84,7 +84,7 @@ export default function BankAccountsPage() {
   };
 
   // Chưa gõ tên thì gợi ý từ ngân hàng + số TK + chủ TK — đây là chữ hiện trong ô chọn ở màn Chuyển khoản.
-  const tenGoiY = [tenNganHang(form.maNganHang), form.soTaiKhoan, form.chuTaiKhoan].filter(Boolean).join(' - ');
+  const tenGoiY = [tenNganHang(form.maNganHang), form.soTaiKhoan && `STK ${form.soTaiKhoan}`, form.chuTaiKhoan.trim().toUpperCase()].filter(Boolean).join(' - ');
 
   const luu = async () => {
     const ten = (form.ten.trim() || tenGoiY).trim();
