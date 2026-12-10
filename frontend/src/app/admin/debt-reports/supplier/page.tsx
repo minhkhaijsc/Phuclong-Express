@@ -45,6 +45,8 @@ export default function TrangCongNoNcc() {
   const [nccId, setNccId] = useState('');
   const [quocGiaId, setQuocGiaId] = useState('');
   const [trangThai, setTrangThai] = useState<'' | 'con-no' | 'da-tra'>('');
+  /** Mặc định bỏ đơn huỷ: đơn đã huỷ không còn là khoản phải trả NCC. */
+  const [donHuy, setDonHuy] = useState<'an' | 'ca' | 'chi'>('an');
   const [page, setPage] = useState(1);
 
   /** Đơn đang tick để trả theo đơn: mã đơn → số tiền trả. */
@@ -62,6 +64,7 @@ export default function TrangCongNoNcc() {
     nccId: nccId ? Number(nccId) : undefined,
     quocGiaId: quocGiaId ? Number(quocGiaId) : undefined,
     trangThai: trangThai || undefined,
+    donHuy,
     page,
     limit: 100,
   };
@@ -94,7 +97,7 @@ export default function TrangCongNoNcc() {
    * giá thường chưa có NCC.
    */
   const [moChuaNhap, setMoChuaNhap] = useState(false);
-  const locChuaNhap = { tuNgay, denNgay, quocGiaId: loc.quocGiaId };
+  const locChuaNhap = { tuNgay, denNgay, quocGiaId: loc.quocGiaId, donHuy };
   const { data: dsChuaNhap = [], isFetching: dangTaiChuaNhap } = useQuery({
     queryKey: ['cong-no-ncc-chua-nhap', locChuaNhap, phienBan],
     queryFn: () => layDonChuaNhapNcc(locChuaNhap),
@@ -321,6 +324,18 @@ export default function TrangCongNoNcc() {
             <option value="">Tất cả</option>
             <option value="con-no">Còn nợ NCC</option>
             <option value="da-tra">Đã trả đủ NCC</option>
+          </select>
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-gray-600">Đơn huỷ</label>
+          <select
+            value={donHuy}
+            onChange={(e) => { setDonHuy(e.target.value as 'an' | 'ca' | 'chi'); setPage(1); }}
+            className="rounded-lg border border-gray-200 px-3 py-2 text-sm"
+          >
+            <option value="an">Bỏ đơn huỷ</option>
+            <option value="ca">Tính cả đơn huỷ</option>
+            <option value="chi">Chỉ đơn huỷ</option>
           </select>
         </div>
         <button

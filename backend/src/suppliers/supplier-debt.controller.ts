@@ -68,6 +68,7 @@ export class SupplierDebtController {
       nccId: q.nccId ? Number(q.nccId) : undefined,
       quocGiaId: q.quocGiaId ? Number(q.quocGiaId) : undefined,
       trangThai: q.trangThai === 'con-no' || q.trangThai === 'da-tra' ? q.trangThai : undefined,
+      donHuy: q.donHuy === 'ca' || q.donHuy === 'chi' ? q.donHuy : 'an',
       page: q.page ? Number(q.page) : 1,
       limit: q.limit ? Number(q.limit) : 50,
     };

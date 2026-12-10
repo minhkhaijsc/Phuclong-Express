@@ -3032,6 +3032,8 @@ export const layCongNoNcc = async (loc: {
   nccId?: number;
   quocGiaId?: number;
   trangThai?: 'con-no' | 'da-tra';
+  /** 'an' = bỏ đơn huỷ (mặc định), 'ca' = tính cả đơn huỷ, 'chi' = chỉ đơn huỷ. */
+  donHuy?: 'an' | 'ca' | 'chi';
   page?: number;
   limit?: number;
 }): Promise<CongNoNccResponse> => {
@@ -3059,6 +3061,7 @@ export const layDonChuaNhapNcc = async (loc: {
   tuNgay?: string;
   denNgay?: string;
   quocGiaId?: number;
+  donHuy?: 'an' | 'ca' | 'chi';
 }): Promise<DongChuaNhapNcc[]> => {
   const res = await apiClient.get<DongChuaNhapNcc[]>('/supplier-debt/chua-nhap', { params: loc });
   return res.data;

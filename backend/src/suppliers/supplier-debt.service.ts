@@ -19,6 +19,12 @@ export interface LocCongNoNcc {
    * Tính theo PHIẾU THANH TOÁN (từ 23/10/2026), không còn theo trạng thái đơn.
    */
   trangThai?: 'con-no' | 'da-tra';
+  /**
+   * Đơn huỷ (trangthaiOrder = 'Cancelled'), yêu cầu kế toán 10/12/2026:
+   * 'an' (mặc định) = bỏ đơn huỷ khỏi mọi con số, 'ca' = tính cả đơn huỷ,
+   * 'chi' = chỉ xem các đơn huỷ.
+   */
+  donHuy?: 'an' | 'ca' | 'chi';
   page?: number;
   limit?: number;
 }
@@ -193,6 +199,7 @@ export class SupplierDebtService {
       thay.nccId = loc.nccId;
     }
     this.locTheoTuyen(loc, dk, thay);
+    this.locDonHuy(loc, dk);
     // "Đã trả" theo PHIẾU THANH TOÁN NCC (23/10/2026). Trước đó chưa có sổ trả
     // tiền nên tạm hiểu là đơn Completed — sai nghĩa: đơn xong với khách
     // không có nghĩa là đã trả tiền nhà cung cấp.
@@ -292,7 +299,15 @@ export class SupplierDebtService {
     // Tuyến thì biết ngay trên đơn (khác NCC — đơn chưa nhập giá thường chưa có
     // NCC), nên lọc tuyến thì cảnh báo "còn N đơn chưa nhập" cũng theo tuyến đó.
     this.locTheoTuyen(loc, dk, thay);
+    this.locDonHuy(loc, dk);
     return { sql: dk.join(' AND '), thay };
+  }
+
+  /** trangthaiOrder có thể NULL ở đơn cũ — NULL tính là chưa huỷ. */
+  private locDonHuy(loc: LocCongNoNcc, dk: string[]): void {
+    const huy = "ISNULL(dh.trangthaiOrder, '') = 'Cancelled'";
+    if (loc.donHuy === 'chi') dk.push(huy);
+    else if (loc.donHuy !== 'ca') dk.push(`NOT (${huy})`);
   }
 
   /**

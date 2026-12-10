@@ -206,9 +206,9 @@ export function SoPhieu({
           onChange={(e) => setPhieuHuy(e.target.value as 'an' | 'ca' | 'chi')}
           className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-600"
         >
-          <option value="an">Phiếu đang hiệu lực</option>
-          <option value="ca">Cả phiếu đã huỷ</option>
-          <option value="chi">Chỉ phiếu đã huỷ</option>
+          <option value="an">Phiếu thanh toán đang hiệu lực</option>
+          <option value="ca">Cả phiếu thanh toán đã huỷ</option>
+          <option value="chi">Chỉ phiếu thanh toán đã huỷ</option>
         </select>
       </div>
       {loi && <p className="px-4 py-2 text-sm text-red-600">{loi}</p>}
